@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log"
 	"nga-shell/config"
+	"nga-shell/parse"
 	"nga-shell/service"
-	"strings"
 
 	"github.com/rivo/tview"
 )
@@ -48,6 +48,9 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 		SetExpansion(1)
 	table.SetCell(1, 0, loadingCell)
 
+	// 存储帖子数据的引用（用于选择时访问）
+	var threadsData []parse.ThreadInfo
+
 	// 异步加载数据
 	go func() {
 		threads, err := service.FetchThreads(board.FID)
@@ -78,6 +81,9 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 				table.SetCell(1, 0, errorCell)
 				return
 			}
+
+			// 保存帖子数据供选择回调使用
+			threadsData = threads
 
 			// 清空表格(包括加载提示)
 			table.Clear()
@@ -144,16 +150,24 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 			return // 跳过表头
 		}
 
-		// 获取帖子标题
-		titleCell := table.GetCell(row, 0)
-		if titleCell != nil {
-			title := titleCell.Text
-			// 去掉可能的截断标记
-			title = strings.TrimSuffix(title, "...")
-			log.Printf("Selected thread: %s (row: %d)", title, row)
-			// TODO: 实现帖子详情页面
-			navigator.ShowInfoModal("提示", "帖子详情页面暂未实现")
+		// 计算实际索引（row-1 因为第0行是表头）
+		index := row - 1
+		if index < 0 || index >= len(threadsData) {
+			log.Printf("Invalid row index: %d", index)
+			return
 		}
+
+		// 获取选中的帖子
+		thread := threadsData[index]
+		log.Printf("Selected thread: %s (TID: %s)", thread.Title, thread.ThreadID)
+
+		// 跳转到帖子详情页面
+		navigator.PushDynamic(
+			fmt.Sprintf("post_detail_%s", thread.ThreadID),
+			func() tview.Primitive {
+				return CreatePostDetailPage(navigator, thread, 1)
+			},
+		)
 	})
 
 	// 添加底部操作提示
