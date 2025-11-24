@@ -14,13 +14,13 @@ import (
 
 // ThreadInfo 帖子信息结构体
 type ThreadInfo struct {
-	Title       string // 帖子标题
-	Link        string // 帖子链接
-	Author      string // 作者（预留，当前版本置空）
-	PostTime    string // 发帖时间
-	Replies     int    // 回复数
-	ThreadID    string // 帖子 ID
-	LastReply   string // 最后回复（预留，当前版本置空）
+	Title     string // 帖子标题
+	Link      string // 帖子链接
+	Author    string // 作者
+	PostTime  string // 发帖时间
+	Replies   int    // 回复数
+	ThreadID  string // 帖子 ID
+	LastReply string // 最后回复（预留，当前版本置空）
 }
 
 // ParseThreads 解析板块帖子列表
@@ -55,11 +55,11 @@ func ParseThreads(htmlBody []byte) ([]ThreadInfo, error) {
 		// 提取帖子 ID（从链接中提取）
 		threadID := extractThreadID(link)
 
-		// 提取作者（当前版本置空，但保留解析逻辑）
-		_ = "" // author - 预留给未来登录功能
+		// 提取作者
+		author := ""
 		authorLink := tbody.Find("a.author")
 		if authorLink.Length() > 0 {
-			_ = strings.TrimSpace(authorLink.Text())
+			author = strings.TrimSpace(authorLink.Text())
 		}
 
 		// 提取发帖时间
@@ -85,7 +85,7 @@ func ParseThreads(htmlBody []byte) ([]ThreadInfo, error) {
 		threads = append(threads, ThreadInfo{
 			Title:     title,
 			Link:      link,
-			Author:    "", // PRD 要求置空
+			Author:    author,
 			PostTime:  postTime,
 			Replies:   replies,
 			ThreadID:  threadID,

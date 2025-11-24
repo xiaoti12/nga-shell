@@ -50,8 +50,12 @@ func CreateHomePage(navigator *PageNavigator) tview.Primitive {
 				func() {
 					// 跳转到板块帖子列表页面
 					log.Printf("Opening board: %s (FID: %d)", boardCopy.Name, boardCopy.FID)
-					// TODO: 实现板块帖子列表页面
-					// navigator.Push("board_threads", boardCopy)
+					navigator.PushDynamic(
+						fmt.Sprintf("board_threads_%d", boardCopy.FID),
+						func() tview.Primitive {
+							return CreateBoardThreadsPage(navigator, boardCopy)
+						},
+					)
 				},
 			)
 		}
