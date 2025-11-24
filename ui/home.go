@@ -75,6 +75,6 @@ func CreateHomePage(navigator *PageNavigator) tview.Primitive {
 		SetTitleAlign(tview.AlignCenter)
 
 	// 添加底部操作提示
-	footer := "[yellow]操作提示:[-] [Enter]选择 | [+]浏览板块 | [q]退出 | [h]首页 | [Backspace]返回"
+	footer := "[yellow]操作提示:[-] [Enter[]选择 | [+[]浏览板块 | [q[]退出 | [h[]首页 | [Backspace[]返回"
 	return WrapWithFooter(list, footer)
 }

@@ -113,6 +113,6 @@ func CreateCategoryDetailPage(navigator *PageNavigator, category *config.Categor
 		SetTitleAlign(tview.AlignCenter)
 
 	// 添加底部操作提示
-	footer := "[yellow]操作提示:[-] [↑↓]选择 | [Enter]切换收藏 | [Backspace]返回 | [h]回首页"
+	footer := "[yellow]操作提示:[-] [↑↓[]选择 | [Enter[]切换收藏 | [Backspace[]返回 | [h[]回首页"
 	return WrapWithFooter(list, footer)
 }

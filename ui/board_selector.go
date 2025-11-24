@@ -241,6 +241,6 @@ func CreateBoardSelectorPage(navigator *PageNavigator) tview.Primitive {
 	})
 
 	// 添加底部操作提示
-	footer := "[yellow]操作提示:[-] [↑↓]换行 | [←→]行内选择 | [Enter]切换收藏/进入分类 | [Backspace]返回 | [h]回首页"
+	footer := "[yellow]操作提示:[-] [↑↓[]换行 | [←→[]行内选择 | [Enter[]切换收藏/进入分类 | [Backspace[]返回 | [h[]回首页"
 	return WrapWithFooter(container, footer)
 }
