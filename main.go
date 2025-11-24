@@ -42,6 +42,10 @@ func main() {
 	homePage := ui.CreateHomePage(navigator)
 	pages.AddPage("home", homePage, true, true)
 
+	// 初始化板块选择页面
+	boardSelectorPage := ui.CreateBoardSelectorPage(navigator)
+	pages.AddPage("board_selector", boardSelectorPage, true, false)
+
 	// 设置全局输入捕获（全局快捷键）
 	app.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		switch event.Key() {

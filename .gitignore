@@ -33,3 +33,6 @@ Thumbs.db
 
 # Config (local user config)
 config/favorites.json
+
+.doc
+CLAUDE.md

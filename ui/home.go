@@ -65,8 +65,8 @@ func CreateHomePage(navigator *PageNavigator) tview.Primitive {
 	list.AddItem("[+] 浏览全部板块", "", '+', func() {
 		// 跳转到板块选择页面
 		log.Println("Opening board selector")
-		// TODO: 实现板块选择页面
-		// navigator.Push("board_selector", nil)
+		// navigator.Push("board_selector")
+		navigator.Push("board_selector")
 	})
 
 	// 设置标题和边框

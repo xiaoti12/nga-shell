@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"fmt"
+
 	"github.com/rivo/tview"
 )
 
@@ -111,6 +113,49 @@ func ShowErrorModal(nav *PageNavigator, message string) {
 
 	nav.pages.AddPage("error", modal, true, true)
 	nav.app.SetFocus(modal)
+}
+
+// ShowErrorModal 显示错误提示模态框（方法形式）
+func (nav *PageNavigator) ShowErrorModal(title, message string) {
+	modal := tview.NewModal().
+		SetText(fmt.Sprintf("%s\n\n%s", title, message)).
+		AddButtons([]string{"确定"}).
+		SetDoneFunc(func(buttonIndex int, buttonLabel string) {
+			nav.pages.RemovePage("error")
+			nav.app.SetFocus(nav.pages)
+		})
+
+	nav.pages.AddPage("error", modal, true, true)
+	nav.app.SetFocus(modal)
+}
+
+// ShowInfoModal 显示信息提示模态框
+func (nav *PageNavigator) ShowInfoModal(title, message string) {
+	modal := tview.NewModal().
+		SetText(fmt.Sprintf("%s\n\n%s", title, message)).
+		AddButtons([]string{"确定"}).
+		SetDoneFunc(func(buttonIndex int, buttonLabel string) {
+			nav.pages.RemovePage("info")
+			nav.app.SetFocus(nav.pages)
+		})
+
+	nav.pages.AddPage("info", modal, true, true)
+	nav.app.SetFocus(modal)
+}
+
+// PushDynamic 动态创建页面并压入栈顶
+func (nav *PageNavigator) PushDynamic(pageName string, createPage func() tview.Primitive) {
+	// 将当前页面压入栈
+	currentPage, _ := nav.pages.GetFrontPage()
+	if currentPage != "" {
+		nav.pageStack = append(nav.pageStack, currentPage)
+	}
+
+	// 动态创建并添加页面
+	page := createPage()
+	nav.pages.AddPage(pageName, page, true, true)
+
+	nav.app.SetFocus(nav.pages)
 }
 
 // WrapWithFooter 将主内容区域和底部操作提示组合
