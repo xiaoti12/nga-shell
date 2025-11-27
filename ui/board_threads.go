@@ -42,11 +42,30 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 		SetTitle(fmt.Sprintf(" %s - 第 1 页 ", board.Name)).
 		SetTitleAlign(tview.AlignCenter)
 
-	// 在表格中显示加载提示
-	loadingCell := tview.NewTableCell("正在加载帖子列表...").
-		SetAlign(tview.AlignCenter).
-		SetExpansion(1)
-	table.SetCell(1, 0, loadingCell)
+	// 预创建足够的占位行，确保表格始终有可选择的数据行
+	// 这样可以避免初始状态下的选择问题
+	placeholderCount := 50 // 增加到50个占位行，提供更好的初始体验
+	for i := 0; i < placeholderCount; i++ {
+		placeholderCell := tview.NewTableCell("正在加载...").
+			SetTextColor(tview.Styles.SecondaryTextColor).
+			SetExpansion(1).
+			SetAlign(tview.AlignLeft)
+		authorCell := tview.NewTableCell("-").
+			SetTextColor(tview.Styles.SecondaryTextColor).
+			SetAlign(tview.AlignCenter)
+		timeCell := tview.NewTableCell("--").
+			SetTextColor(tview.Styles.SecondaryTextColor).
+			SetAlign(tview.AlignCenter)
+		repliesCell := tview.NewTableCell("-").
+			SetTextColor(tview.Styles.SecondaryTextColor).
+			SetAlign(tview.AlignCenter)
+
+		row := i + 1 // 第0行是表头
+		table.SetCell(row, 0, placeholderCell)
+		table.SetCell(row, 1, authorCell)
+		table.SetCell(row, 2, timeCell)
+		table.SetCell(row, 3, repliesCell)
+	}
 
 	// 存储帖子数据的引用（用于选择时访问）
 	var threadsData []parse.ThreadInfo
@@ -58,26 +77,11 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 		navigator.app.QueueUpdateDraw(func() {
 			if err != nil {
 				log.Printf("Failed to load threads: %v", err)
-				// 清空加载提示
-				table.Clear()
-				// 重新设置表头
-				headers := []string{"标题", "发帖人", "发帖时间", "回复"}
-				for col, header := range headers {
-					cell := tview.NewTableCell(header).
-						SetTextColor(tview.Styles.SecondaryTextColor).
-						SetAlign(tview.AlignCenter).
-						SetSelectable(false).
-						SetExpansion(0)
-					if col == 0 {
-						cell.SetExpansion(1)
-					}
-					table.SetCell(0, col, cell)
-				}
-				// 显示错误信息
+				// 更新第一个占位行为错误信息
 				errorCell := tview.NewTableCell(fmt.Sprintf("加载失败: %v", err)).
-					SetAlign(tview.AlignCenter).
+					SetTextColor(tview.Styles.SecondaryTextColor).
 					SetExpansion(1).
-					SetTextColor(tview.Styles.SecondaryTextColor)
+					SetAlign(tview.AlignCenter)
 				table.SetCell(1, 0, errorCell)
 				return
 			}
@@ -85,25 +89,35 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 			// 保存帖子数据供选择回调使用
 			threadsData = threads
 
-			// 清空表格(包括加载提示)
-			table.Clear()
+			// 逐个更新占位行，动态扩展表格以容纳所有数据
+			maxRows := len(threads)
+			// 如果帖子数量超过当前占位行，动态扩展表格
+			if maxRows > placeholderCount {
+				// 添加额外的行来容纳所有帖子
+				for i := placeholderCount; i < maxRows; i++ {
+					emptyCell := tview.NewTableCell("").
+						SetSelectable(true)
+					authorCell := tview.NewTableCell("").
+						SetSelectable(true)
+					timeCell := tview.NewTableCell("").
+						SetSelectable(true)
+					repliesCell := tview.NewTableCell("").
+						SetSelectable(true)
 
-			// 重新设置表头
-			headers := []string{"标题", "发帖人", "发帖时间", "回复"}
-			for col, header := range headers {
-				cell := tview.NewTableCell(header).
-					SetTextColor(tview.Styles.SecondaryTextColor).
-					SetAlign(tview.AlignCenter).
-					SetSelectable(false).
-					SetExpansion(0)
-				if col == 0 {
-					cell.SetExpansion(1)
+					row := i + 1 // 第0行是表头
+					table.SetCell(row, 0, emptyCell)
+					table.SetCell(row, 1, authorCell)
+					table.SetCell(row, 2, timeCell)
+					table.SetCell(row, 3, repliesCell)
 				}
-				table.SetCell(0, col, cell)
+			} else {
+				maxRows = placeholderCount
 			}
 
-			// 填充数据
-			for row, thread := range threads {
+			// 更新现有行为实际数据
+			for row := 0; row < maxRows; row++ {
+				thread := threads[row]
+
 				// 标题列 (截断过长标题)
 				title := thread.Title
 				if len([]rune(title)) > 40 {
@@ -111,7 +125,8 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 				}
 				titleCell := tview.NewTableCell(title).
 					SetExpansion(1).
-					SetAlign(tview.AlignLeft)
+					SetAlign(tview.AlignLeft).
+					SetSelectable(true)
 
 				// 发帖人列
 				author := "N/A"
@@ -119,7 +134,8 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 					author = thread.Author
 				}
 				authorCell := tview.NewTableCell(author).
-					SetAlign(tview.AlignCenter)
+					SetAlign(tview.AlignCenter).
+					SetSelectable(true)
 
 				// 发帖时间列 (只显示日期部分)
 				postTime := thread.PostTime
@@ -127,17 +143,38 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 					postTime = postTime[:10] // 只取 YYYY-MM-DD 部分
 				}
 				timeCell := tview.NewTableCell(postTime).
-					SetAlign(tview.AlignCenter)
+					SetAlign(tview.AlignCenter).
+					SetSelectable(true)
 
 				// 回复数列
 				repliesCell := tview.NewTableCell(fmt.Sprintf("%d", thread.Replies)).
-					SetAlign(tview.AlignCenter)
+					SetAlign(tview.AlignCenter).
+					SetSelectable(true)
 
-				// 添加到表格 (row+1 因为第 0 行是表头)
+				// 更新现有行的单元格 (row+1 因为第 0 行是表头)
 				table.SetCell(row+1, 0, titleCell)
 				table.SetCell(row+1, 1, authorCell)
 				table.SetCell(row+1, 2, timeCell)
 				table.SetCell(row+1, 3, repliesCell)
+			}
+
+			// 只有在帖子数量少于占位行时才清理多余的占位行
+			if len(threads) < placeholderCount {
+				for row := len(threads) + 1; row <= placeholderCount; row++ {
+					emptyCell := tview.NewTableCell("").
+						SetTextColor(tview.Styles.SecondaryTextColor).
+						SetSelectable(false)
+					table.SetCell(row, 0, emptyCell)
+					table.SetCell(row, 1, emptyCell)
+					table.SetCell(row, 2, emptyCell)
+					table.SetCell(row, 3, emptyCell)
+				}
+			}
+
+			// 数据加载完成后，设置默认选择第一行并重新获取焦点
+			if len(threads) > 0 {
+				table.Select(1, 0)            // 选择第一行第一列
+				navigator.app.SetFocus(table) // 重新设置焦点到表格
 			}
 
 			log.Printf("Loaded %d threads for board: %s", len(threads), board.Name)
