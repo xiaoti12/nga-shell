@@ -47,7 +47,11 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board, page i
 	// 这样可以避免初始状态下的选择问题
 	placeholderCount := 50 // 增加到50个占位行，提供更好的初始体验
 	for i := 0; i < placeholderCount; i++ {
-		placeholderCell := tview.NewTableCell("正在加载...").
+		titleHolderContent := "正在加载..."
+		if i >= 1 {
+			titleHolderContent = ""
+		}
+		placeholderCell := tview.NewTableCell(titleHolderContent).
 			SetTextColor(tview.Styles.SecondaryTextColor).
 			SetExpansion(1).
 			SetAlign(tview.AlignLeft)
