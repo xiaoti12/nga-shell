@@ -7,11 +7,12 @@ import (
 	"nga-shell/parse"
 	"nga-shell/service"
 
+	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 )
 
 // CreateBoardThreadsPage 创建板块帖子列表页面
-func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.Primitive {
+func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board, page int) tview.Primitive {
 	table := tview.NewTable().
 		SetBorders(false).
 		SetSelectable(true, false). // 仅允许行选择
@@ -39,7 +40,7 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 
 	// 设置边框和标题
 	table.SetBorder(true).
-		SetTitle(fmt.Sprintf(" %s - 第 1 页 ", board.Name)).
+		SetTitle(fmt.Sprintf(" %s - 第 %d 页 ", board.Name, page)).
 		SetTitleAlign(tview.AlignCenter)
 
 	// 预创建足够的占位行，确保表格始终有可选择的数据行
@@ -72,7 +73,7 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 
 	// 异步加载数据
 	go func() {
-		threads, err := service.FetchThreads(board.FID)
+		threads, err := service.FetchThreads(board.FID, page)
 
 		navigator.app.QueueUpdateDraw(func() {
 			if err != nil {
@@ -110,8 +111,6 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 					table.SetCell(row, 2, timeCell)
 					table.SetCell(row, 3, repliesCell)
 				}
-			} else {
-				maxRows = placeholderCount
 			}
 
 			// 更新现有行为实际数据
@@ -205,6 +204,37 @@ func CreateBoardThreadsPage(navigator *PageNavigator, board config.Board) tview.
 				return CreatePostDetailPage(navigator, thread, 1)
 			},
 		)
+	})
+
+	// 添加键盘事件处理翻页
+	table.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
+		switch event.Key() {
+		case tcell.KeyLeft:
+			// 上一页
+			if page > 1 {
+				log.Printf("Navigate to previous page: %d", page-1)
+				navigator.Pop() // 先弹出当前页
+				navigator.PushDynamic(
+					fmt.Sprintf("board_threads_%d_page_%d", board.FID, page-1),
+					func() tview.Primitive {
+						return CreateBoardThreadsPage(navigator, board, page-1)
+					},
+				)
+			}
+			return nil
+		case tcell.KeyRight:
+			// 下一页
+			log.Printf("Navigate to next page: %d", page+1)
+			navigator.Pop() // 先弹出当前页
+			navigator.PushDynamic(
+				fmt.Sprintf("board_threads_%d_page_%d", board.FID, page+1),
+				func() tview.Primitive {
+					return CreateBoardThreadsPage(navigator, board, page+1)
+				},
+			)
+			return nil
+		}
+		return event
 	})
 
 	// 添加底部操作提示

@@ -53,7 +53,7 @@ func CreateHomePage(navigator *PageNavigator) tview.Primitive {
 					navigator.PushDynamic(
 						fmt.Sprintf("board_threads_%d", boardCopy.FID),
 						func() tview.Primitive {
-							return CreateBoardThreadsPage(navigator, boardCopy)
+							return CreateBoardThreadsPage(navigator, boardCopy, 1)
 						},
 					)
 				},

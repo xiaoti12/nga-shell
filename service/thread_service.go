@@ -7,13 +7,13 @@ import (
 )
 
 // FetchThreads 获取指定板块的帖子列表
-// 参数: fid - 板块 FID
+// 参数: fid - 板块 FID, page - 页码
 // 返回: 帖子列表和错误信息
-func FetchThreads(fid int) ([]parse.ThreadInfo, error) {
-	log.Printf("Fetching threads for board FID: %d", fid)
+func FetchThreads(fid int, page int) ([]parse.ThreadInfo, error) {
+	log.Printf("Fetching threads for board FID: %d, page: %d", fid, page)
 
 	// 构建板块列表页面 URL
-	url := fmt.Sprintf("https://bbs.nga.cn/thread.php?fid=%d", fid)
+	url := fmt.Sprintf("https://bbs.nga.cn/thread.php?fid=%d&page=%d", fid, page)
 
 	// 获取 HTML 内容
 	htmlBody, err := parse.FetchHTML(url)
